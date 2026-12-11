@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Oddly helps curious people turn spare moments into small, free, low-pressure adventures.">
+  <title>Oddly — Tiny Adventures for Curious Days</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [data-route-page] { display: none; }
+    [data-route-page].is-active { display: block; }
+    .page-content { max-width: 1080px; margin: 0 auto; padding: 4rem 1.5rem; }
+    .page-content h1 { margin-top: 0; }
+    .page-content p, .page-content li { line-height: 1.7; }
+    .page-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .page-panel { padding: 1.5rem; border-radius: 1rem; background: #f5f0e8; }
+    .text-link { font-weight: 700; }
+    :root { --ink:#23352f; --green:#245747; --lime:#d9efad; --line:#e6e2d9; --muted:#64736c; }
+    button,input,select { font:inherit; }
+    .playground { max-width:1080px; margin:0 auto; padding:2rem 1.5rem 5rem; }
+    .section-heading { margin:2rem 0 1.25rem; }
+    .section-heading h2 { font-size:clamp(1.8rem,4vw,2.8rem); margin:.35rem 0; }
+    .eyebrow,.idea-tag { color:var(--green); font-size:.75rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .feature-idea,.activity-card,.quiz-card,.progress-card,.learn-card { background:#fff; border:1px solid var(--line); border-radius:1.2rem; padding:1.5rem; }
+    .feature-idea { display:flex; align-items:center; justify-content:space-between; gap:1rem; background:var(--green); color:#fff; padding:clamp(1.5rem,4vw,2.5rem); }
+    .feature-idea .eyebrow { color:var(--lime); }
+    .feature-idea p { font-size:1.2rem; line-height:1.6; max-width:700px; }
+    .planner-card { margin:0 0 1.25rem; padding:clamp(1.25rem,3vw,2rem); border:1px solid var(--line); border-radius:1.2rem; background:rgba(255,255,255,.82); }
+    .planner-card h3 { margin:.25rem 0; font-size:1.35rem; }
+    .planner-card > p { margin:.4rem 0 1rem; color:var(--muted); }
+    .planner-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:end; gap:.75rem; }
+    .planner-field { display:grid; gap:.35rem; min-width:0; color:var(--ink); font-size:.85rem; font-weight:750; }
+    .planner-field select { width:100%; min-height:48px; padding:.7rem .9rem; border:1px solid var(--line); border-radius:.8rem; background:#fff; color:var(--ink); }
+    .planner-controls .play-button { min-height:48px; white-space:nowrap; }
+    .planner-feedback { min-height:1.5em; margin:.75rem 0 0 !important; color:var(--green) !important; font-weight:750; }
+    .idea-details { margin:-.5rem 0 1rem !important; color:#e4f0dc !important; font-size:.9rem !important; }
+    .activity-tools { display:grid; grid-template-columns:1fr 220px; gap:.75rem; margin:1rem 0; }
+    .activity-tools input,.activity-tools select { width:100%; min-height:48px; padding:.7rem .9rem; border:1px solid var(--line); border-radius:.8rem; background:#fff; color:var(--ink); }
+    .activity-grid,.learn-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+    .activity-card { display:flex; flex-direction:column; min-height:190px; }
+    .activity-card h3 { margin:.6rem 0; }
+    .activity-card p,.learn-card p { color:var(--muted); line-height:1.6; }
+    .play-button { align-self:flex-start; margin-top:auto; border:0; border-radius:99px; padding:.75rem 1rem; background:var(--lime); color:var(--ink); font-weight:800; cursor:pointer; }
+    .play-button:hover { transform:translateY(-1px); }
+    .tool-row { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:.75rem; }
+    .quiz-progress { display:grid; grid-template-columns:1.2fr .8fr; gap:1rem; margin-top:3rem; }
+    .quiz-question { font-size:1.2rem; font-weight:750; line-height:1.5; }
+    .quiz-options { display:grid; gap:.6rem; margin:1rem 0; }
+    .quiz-options button { text-align:left; border:1px solid var(--line); border-radius:.7rem; background:#fff; color:var(--ink); padding:.8rem; cursor:pointer; }
+    .quiz-options button:hover,.quiz-options button:focus-visible { border-color:var(--green); background:#f3f7ed; }
+    .quiz-feedback { min-height:1.5em; color:var(--green); font-weight:700; }
+    .progress-number { font-size:2.5rem; font-weight:850; }
+    .progress-track { height:10px; overflow:hidden; border-radius:99px; background:#e9eee5; }
+    .progress-track span { display:block; height:100%; background:#86aa61; transition:width .25s; }
+    .empty-ideas { grid-column:1/-1; color:var(--muted); }
+    @media(max-width:760px) { .activity-grid,.learn-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:760px) { .planner-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } .planner-controls .play-button { grid-column:1/-1; } }
+    @media(max-width:560px) { .feature-idea { align-items:flex-start; flex-direction:column; } .activity-tools,.quiz-progress,.activity-grid,.learn-grid,.planner-controls { grid-template-columns:1fr; } .planner-controls .play-button { grid-column:auto; } .idea-details { margin-top:-.5rem !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Main navigation">
+      <a class="logo" href="#" aria-label="Oddly home">Oddly<span>.</span></a>
+      <button class="menu-button" type="button" data-menu-toggle aria-controls="main-menu" aria-expanded="false">
+        <span class="menu-icon" aria-hidden="true"></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+      <div class="nav-links" id="main-menu" data-menu>
+        <a href="#about">About</a>
+        <a href="#ideas">Ideas</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <div data-route-page="home" class="is-active">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Make room for <em>curiosity.</em></h1>
+        <p>Oddly helps curious people turn spare moments into small, free, low-pressure adventures. Pick an idea, try it your way, and keep track of the little wins—no account or special gear needed.</p>
+        <div class="surprise-wrap">
+          <button class="primary-button" id="surpriseButton" type="button">
+            <span>Find me an activity</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <aside class="idea-strip" aria-live="polite">
+          <strong>Today's oddity</strong>
+          <p id="dailyPrompt">Look at an object nearby as if you have to invent a use for it.</p>
+        </aside>
+      </div>
+      <div class="art" role="img" aria-label="Abstract landscape illustration">
+        <div class="sun"></div>
+        <div class="hill"></div>
+        <div class="hill two"></div>
+      </div>
+    </section>
+
+    <section class="playground" aria-labelledby="playground-title">
+      <div class="section-heading"><span class="eyebrow">A small adventure can change your day</span><h2 id="playground-title">Your curiosity playground</h2></div>
+      <section class="planner-card" aria-labelledby="planner-title">
+        <span class="eyebrow">A tiny plan for right now</span>
+        <h3 id="planner-title">What fits your moment?</h3>
+        <p>Pick how much time you have and where you are. We’ll find an idea that fits.</p>
+        <div class="planner-controls">
+          <label class="planner-field" for="plannerTime">Time available
+            <select id="plannerTime">
+              <option value="any">Any amount of time</option>
+              <option value="5">About 5 minutes</option>
+              <option value="10">About 10 minutes</option>
+              <option value="15">Up to 15 minutes</option>
+            </select>
+          </label>
+          <label class="planner-field" for="plannerPlace">Where are you?
+            <select id="plannerPlace">
+              <option value="any">Anywhere</option>
+              <option value="indoors">Indoors</option>
+              <option value="outdoors">Outdoors</option>
+            </select>
+          </label>
+          <button class="play-button" id="findIdea" type="button">Find my idea ↗</button>
+        </div>
+        <p class="planner-feedback" id="plannerFeedback" aria-live="polite"></p>
+      </section>
+      <div class="feature-idea"><div><span class="eyebrow">Your next idea</span><p id="featuredIdea">Choose a small activity and make it your own.</p><p class="idea-details" id="ideaDetails"></p><div class="tool-row"><button class="play-button" id="completeIdea" type="button">I tried it ✓</button><button class="play-button" id="surpriseIdea" type="button">Surprise me ↗</button></div></div><span aria-hidden="true" style="font-size:3rem">✳</span></div>
+      <div class="section-heading"><span class="eyebrow">Browse, search, and find your fit</span><h2>Ideas for curious days</h2></div>
+      <div class="activity-tools"><input id="activitySearch" type="search" placeholder="Search activities…" aria-label="Search activities"><select id="activityFilter" aria-label="Filter by category"><option value="all">All categories</option></select></div>
+      <div class="activity-grid" id="activityGrid" aria-live="polite"></div>
+      <div class="tool-row" style="justify-content:center;margin:1rem 0 3rem"><button class="play-button" id="loadMore" type="button">Show more ideas</button></div>
+      <div class="quiz-progress">
+        <section class="quiz-card" aria-labelledby="quiz-title"><span class="eyebrow">A two-minute brain break</span><h2 id="quiz-title">Tiny nature quiz</h2><p id="quizQuestion" class="quiz-question"></p><div id="quizOptions" class="quiz-options"></div><p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p><button class="play-button" id="nextQuestion" type="button">Next question ↗</button></section>
+        <section class="progress-card" aria-labelledby="progress-title">
+          <span class="eyebrow">Celebrate the little wins</span>
+          <h2 id="progress-title">Your curiosity journey</h2>
+          <p class="progress-number"><span id="completedCount">0</span> <span style="font-size:1rem">ideas explored</span></p>
+          <p class="journey-level" id="journeyLevel">Curiosity Starter</p>
+          <div class="progress-track" role="progressbar" aria-label="Progress to your next badge" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span id="progressBar"></span></div>
+          <p id="progressMessage" aria-live="polite">Try one idea to earn your first badge. Your progress stays on this device.</p>
+          <div class="journey-badges" id="journeyBadges" role="list" aria-label="Curiosity badges"></div>
+          <button class="play-button" id="resetProgress" type="button">Start fresh</button>
+        </section>
+      </div>
+      <div class="section-heading"><span class="eyebrow">Short reads, real things to learn</span><h2>Look a little closer</h2></div>
+      <div class="learn-grid">
+        <article class="learn-card"><span class="idea-tag">Nature · 2 min</span><h3>Why do leaves change color?</h3><p>Leaves use green chlorophyll to capture sunlight. As days shorten, chlorophyll breaks down and yellow or orange pigments become visible. Some leaves also make red pigments.</p></article>
+        <article class="learn-card"><span class="idea-tag">Memory · 3 min</span><h3>What is a memory palace?</h3><p>Connect information to familiar places in your imagination. To remember a short list, picture each item in a different room along a route you know well, then mentally walk through it.</p></article>
+        <article class="learn-card"><span class="idea-tag">Space · 2 min</span><h3>Why can the Moon look bigger near the horizon?</h3><p>The Moon's apparent size stays almost the same. Nearby objects at the horizon give your brain a comparison, which can make the Moon seem larger. It is a perception effect.</p></article>
+      </div>
+    </section>
+
+    <section class="card-row">
+      <div class="cards">
+        <article class="card">
+          <span class="number">01 — NOTICE</span>
+          <h2>Look closer</h2>
+          <p>Find one ordinary thing and discover five surprising details about it.</p>
+        </article>
+        <article class="card">
+          <span class="number">02 — CREATE</span>
+          <h2>Make a mess</h2>
+          <p>Spend ten minutes creating something with no plan and no undo button.</p>
+        </article>
+        <article class="card">
+          <span class="number">03 — EXPLORE</span>
+          <h2>Take a turn</h2>
+          <p>Walk a new route and let the unfamiliar choose where you go next.</p>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <section class="page-content" data-route-page="about" aria-labelledby="about-title">
+      <span class="number">A LITTLE ABOUT US</span>
+      <h1 id="about-title">Curiosity makes the everyday feel new.</h1>
+      <p>Oddly is a pocket-sized invitation to slow down, notice more, and follow the questions that make an ordinary day interesting. No special gear, big plans, or perfect results required.</p>
+      <div class="page-grid">
+        <article class="page-panel"><h2>Stay curious</h2><p>Ask one more question about the things you usually pass by.</p></article>
+        <article class="page-panel"><h2>Keep it small</h2><p>A few thoughtful minutes can be enough to change the shape of a day.</p></article>
+        <article class="page-panel"><h2>Share the wonder</h2><p>Bring a friend along and see what you both notice.</p></article>
+      </div>
+      <p><a class="text-link" href="#ideas">Explore this week's ideas →</a></p>
+    </section>
+
+    <section class="page-content" data-route-page="ideas" aria-labelledby="ideas-title">
+      <span class="number">A SMALL MENU OF ADVENTURES</span>
+      <h1 id="ideas-title">Pick an idea. Make it your own.</h1>
+      <p>Choose one prompt and give it five or ten minutes. Skip anything that does not suit your day; the point is to have fun noticing and trying.</p>
+      <div class="page-grid">
+        <article class="page-panel"><span class="number">NOTICE</span><h2>Color hunt</h2><p>Choose a color and find five examples of it on your next walk.</p></article>
+        <article class="page-panel"><span class="number">CREATE</span><h2>Found sounds</h2><p>Make a tiny rhythm using only sounds from your surroundings.</p></article>
+        <article class="page-panel"><span class="number">EXPLORE</span><h2>Local landmark</h2><p>Visit a nearby place you usually hurry past and learn one thing about it.</p></article>
+        <article class="page-panel"><span class="number">IMAGINE</span><h2>Useful nonsense</h2><p>Invent an entirely new purpose for a harmless everyday object.</p></article>
+        <article class="page-panel"><span class="number">CONNECT</span><h2>Ask a good question</h2><p>Ask someone what small thing made them smile recently, and listen.</p></article>
+        <article class="page-panel"><span class="number">REFLECT</span><h2>Three details</h2><p>Write down three things you noticed today that you might otherwise forget.</p></article>
+      </div>
+      <p><a class="text-link" href="#home">Back to today's oddity ↑</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>© <span data-current-year>2026</span> Oddly Project</span>
+  </footer>
+
+  <script>
+    (() => {
+      const source = {
+        Notice:['Find five circles around you and notice how each is used.','Choose a familiar object and list five details you had not noticed.','Listen quietly and name every distinct sound you can hear.','Choose one color and spot ten shades of it today.','Study a leaf, shell, or stone and sketch its outline.','Watch a patch of sunlight for two minutes and track its changes.','Find a repeating pattern in nature, buildings, or fabric.','Notice what people have made easier in the place you are sitting.','Find the oldest-looking object nearby and imagine its history.','Describe the texture of three things without naming them.'],
+        Create:['Draw a tiny map of a place you know from memory.','Write a six-line story with a door, a storm, and a teacup.','Invent a symbol for a feeling and explain what it means.','Photograph an everyday object from three surprising angles.','Design a helpful tool for a tiny imaginary creature.','Make a collage from words and shapes on a page.','Create a rhythm by tapping a gentle pattern on a safe surface.','Turn a doodle into a character with a name and a goal.','Design a menu for a restaurant on the Moon.','Make a paper sculpture from one sheet, with no tape.'],
+        Explore:['Take a different safe route on a familiar walk and notice one new detail.','Visit a nearby public place you usually hurry past; read its sign.','Explore a library shelf outside your usual interests and read one page.','Look up the story behind a nearby street or place name.','Find a free public event, exhibit, or walking trail in your community.','Explore one room as if you were seeing it for the first time.','Notice how a familiar place sounds at a different time of day.','Find a public map and plan a small outing you have not tried.','Visit a local landmark and learn one thing about its history.','Take a short walk and let a safe, accessible route surprise you.'],
+        Connect:['Ask someone what they learned recently, then listen without interrupting.','Send a sincere thank-you naming one specific thing you appreciate.','Ask an older relative about a game they played as a child.','Invite someone on a short walk and let them choose the route.','Ask a friend to teach you a small skill they enjoy.','Trade recommendations for a place, recipe, or book.','Ask someone what small thing made them smile this week.','Have a conversation and ask two thoughtful follow-up questions.','Share a favorite song and ask what the other person enjoys.','Write a note to someone who helped you and say what it meant.'],
+        Move:['Stretch gently for five minutes and notice what feels comfortable.','Take a comfortable walk and spot three things you had not seen before.','Put on a favorite song and move in a way that feels good.','Take a screen break and walk around your home for a few minutes.','Try a beginner-friendly mobility routine from a trusted source.','Walk a familiar route at a relaxed pace and notice your breathing.','Practice throwing and catching a soft ball with a partner.','Do a few comfortable shoulder rolls, then relax your jaw.','Choose one everyday task and do it with mindful movement.','Step outside, if accessible, and notice how the air feels.'],
+        Cook:['Make a snack with three ingredients you have; check allergies first.','Taste a familiar food slowly and describe its flavor and texture.','Look up the origin of a spice in your kitchen.','Plan a colorful meal with three different plant foods.','Ask someone to share a simple family recipe and its story.','Try a new fruit or vegetable if available and safe for you.','Compare two kinds of the same ingredient and notice the difference.','Learn one safe food-storage tip from a reliable source.','Write a five-item shopping list for a balanced, low-waste meal.','Make a no-cook combination from pantry staples and note what worked.'],
+        Nature:['Spend five minutes noticing birds from a respectful distance.','Check a local weather forecast and predict what clouds might do.','Identify a plant with a guide without disturbing it.','Look for signs of pollinators in a garden or park.','Observe a cloud and describe its real shape and movement.','Find native plants that support wildlife in your area.','Photograph a natural detail and note where you found it.','Notice how a tree provides shade or shelter for other life.','Learn one way to reduce waste in a routine you already have.','Notice where rainwater flows after a shower from a safe place.'],
+        Learn:['Learn five useful words in a language you are curious about.','Watch a short lesson on an unfamiliar topic and note one question.','Find out how a common household object works using a reliable source.','Learn the difference between weather and climate in your own words.','Read a reputable article about a scientific discovery.','Explore a free online museum collection and investigate one object.','Look up the history of an invention you use every day.','Learn a basic first-aid principle from an accredited organization.','Learn one keyboard shortcut in an app you use.','Find out how your local library offers free learning resources.'],
+        Reflect:['Write down three small things that went well today.','Describe a moment this week when you felt curious.','List something you changed your mind about and what helped.','Write a postcard to your future self about what matters this month.','Choose a skill to practice and make its first step tiny.','Journal for three minutes without editing or judging the words.','Recall a kind thing someone did and how you might pass it along.','Write a question you do not know the answer to and find a first clue.','Notice what gave you energy today and what drained it.','Define a two-minute first step for an unfinished task.'],
+        Imagine:['Invent a holiday that celebrates a small everyday wonder.','Imagine an animal designed for a library and sketch its adaptation.','Give a mundane object a dramatic backstory in three sentences.','Design a playground for people of every age and ability.','Imagine a city where every building helps local wildlife.','Create a board game using paper and a few household items.','Write a message from a friendly visitor arriving 100 years ahead.','Invent a useful invention that requires no batteries or screen.','Imagine a museum exhibit about something ordinary, like spoons.','Draw an imaginary place and mark one surprising landmark.'],
+        Care:['Check in: would water, food, rest, movement, or a pause help?','Take five comfortable breaths and soften your shoulders.','Step away from a screen and look at something far away.','Prepare one small thing that could make tomorrow easier.','Spend a few minutes somewhere comfortable with no task to complete.','Mute a notification to make room for focused time.','Make a short list of people or places you can turn to for support.','Do a small act of care for a shared space you use.','Choose a realistic stopping point and take a proper break.','Notice one boundary that would make your day more manageable.']
+      };
+      const estimatedMinutes={Notice:5,Create:10,Explore:15,Connect:10,Move:5,Cook:10,Nature:10,Learn:10,Reflect:5,Imagine:10,Care:5};
+      const indoorsPattern=/\b(home|room|library|household|kitchen|pantry|screen|journal|postcard|paper|shelf|recipe|spice|meal|food|app|doodle|collage|drawing|draw|write|writing)\b/i;
+      const outdoorsPattern=/\b(walk|nearby|outdoors|outside|bird|garden|cloud|tree|weather|rain|sunlight|trail|park|landmark|street|pollinator|plant|leaf|route|air feels)\b/i;
+      function getPlace(text){
+        const indoors=indoorsPattern.test(text),outdoors=outdoorsPattern.test(text);
+        if(indoors&&outdoors)return 'any';
+        if(indoors)return 'indoors';
+        if(outdoors)return 'outdoors';
+        return 'any';
+      }
+      const ideas=Object.entries(source).flatMap(([category,items])=>items.map((text,index)=>({
+        id:`${category}-${index}`,
+        category,
+        text,
+        minutes:estimatedMinutes[category],
+        place:getPlace(text)
+      })));
+      const grid=document.getElementById('activityGrid'), search=document.getElementById('activitySearch'), filter=document.getElementById('activityFilter');
+      let limit=12, current=ideas[0];
+      let activeMatches=null;
+      const plannerFeedback=document.getElementById('plannerFeedback');
+      Object.keys(source).forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=category;filter.append(option);});
+      function render(){const term=search.value.trim().toLowerCase();const found=ideas.filter(i=>(filter.value==='all'||i.category===filter.value)&&(!term||`${i.category} ${i.text}`.toLowerCase().includes(term)));grid.innerHTML=found.slice(0,limit).map(i=>`<article class="activity-card"><span class="idea-tag">${i.category}</span><h3>${i.text}</h3><button class="play-button" type="button" data-idea="${i.id}">Try this</button></article>`).join('')||'<p class="empty-ideas">No matches yet. Try another word or category.</p>';document.getElementById('loadMore').hidden=found.length<=limit;}
+      function choose(idea){current=idea||ideas[Math.floor(Math.random()*ideas.length)];document.getElementById('featuredIdea').textContent=current.text;document.getElementById('ideaDetails').textContent=`About ${current.minutes} minutes · ${current.place==='any'?'Flexible location':current.place==='indoors'?'Indoors':'Outdoors'} · Rough guide`;const completeButton=document.getElementById('completeIdea');completeButton.disabled=false;completeButton.textContent=completed.includes(current.id)?'Counted ✓':'I tried it ✓';}
+      function showNoMatches(){
+        current=null;
+        document.getElementById('featuredIdea').textContent='No idea matches those filters yet.';
+        document.getElementById('ideaDetails').textContent='';
+        document.getElementById('completeIdea').disabled=true;
+        plannerFeedback.textContent='Try loosening the time or place filter, then choose Find my idea again.';
+      }
+      function surpriseWithinMatches(){
+        if(activeMatches===null){
+          plannerFeedback.textContent='';
+          choose();
+          return;
+        }
+        if(activeMatches.length===0){
+          showNoMatches();
+          return;
+        }
+        if(activeMatches.length===1){
+          choose(activeMatches[0]);
+          plannerFeedback.textContent='Only one idea matches those filters, so it stays selected. Loosen a filter to find another.';
+          return;
+        }
+        const alternatives=activeMatches.filter(idea=>idea.id!==current?.id);
+        const next=alternatives[Math.floor(Math.random()*alternatives.length)];
+        choose(next);
+        plannerFeedback.textContent=`Showing an idea from your ${activeMatches.length} matches. Surprise me will pick another match.`;
+      }
+      function resetPlannerSearch(){
+        activeMatches=null;
+        plannerFeedback.textContent='';
+        document.getElementById('completeIdea').disabled=current===null;
+        if(current===null){
+          document.getElementById('featuredIdea').textContent='Choose Find my idea to try again.';
+          document.getElementById('ideaDetails').textContent='';
+        }
+      }
+      grid.addEventListener('click',event=>{const button=event.target.closest('[data-idea]');if(button){resetPlannerSearch();choose(ideas.find(i=>i.id===button.dataset.idea));document.getElementById('featuredIdea').scrollIntoView({behavior:'smooth',block:'center'});}});
+      search.addEventListener('input',()=>{limit=12;render();});filter.addEventListener('change',()=>{limit=12;render();});document.getElementById('loadMore').addEventListener('click',()=>{limit+=12;render();});document.getElementById('surpriseIdea').addEventListener('click',surpriseWithinMatches);
+      document.getElementById('plannerTime').addEventListener('change',resetPlannerSearch);
+      document.getElementById('plannerPlace').addEventListener('change',resetPlannerSearch);
+      document.getElementById('findIdea').addEventListener('click',()=>{
+        const timeLimit=document.getElementById('plannerTime').value;
+        const place=document.getElementById('plannerPlace').value;
+        const matches=ideas.filter(idea=>(timeLimit==='any'||idea.minutes<=Number(timeLimit))&&(place==='any'||idea.place==='any'||idea.place===place));
+        if(!matches.length){
+          activeMatches=[];
+          showNoMatches();
+          return;
+        }
+        const specificMatches=place==='any'?matches:matches.filter(idea=>idea.place===place);
+        const candidates=specificMatches.length?specificMatches:matches;
+        activeMatches=candidates;
+        choose(candidates[Math.floor(Math.random()*candidates.length)]);
+        plannerFeedback.textContent=candidates.length===1
+          ?'Only one idea matches those filters. Loosen a filter if you want another option.'
+          :`Found ${candidates.length} ideas to fit your moment. Here’s one to try; Surprise me finds another match.`;
+        document.getElementById('completeIdea').disabled=false;
+        document.querySelector('.feature-idea').scrollIntoView({behavior:'smooth',block:'center'});
+      });
+      const key='oddly-completed-ideas';
+      let completed=[];
+      try {
+        const saved=JSON.parse(localStorage.getItem(key)||'[]');
+        if(Array.isArray(saved)) completed=saved.filter(id=>typeof id==='string');
+      } catch {}
+      const milestones=[
+        {count:1,title:'First Spark'},
+        {count:3,title:'Curious Scout'},
+        {count:7,title:'Idea Explorer'},
+        {count:15,title:'Wonder Collector'},
+        {count:30,title:'Oddly Original'}
+      ];
+      const progressBar=document.getElementById('progressBar');
+      const progressMessage=document.getElementById('progressMessage');
+      function update(previousCount){
+        const count=completed.length;
+        const currentMilestone=milestones.filter(milestone=>count>=milestone.count).pop();
+        const nextMilestone=milestones.find(milestone=>count<milestone.count);
+        document.getElementById('completedCount').textContent=count;
+        document.getElementById('journeyLevel').textContent=currentMilestone?currentMilestone.title:'Curiosity Starter';
+        progressBar.style.width=nextMilestone?`${Math.min(100,count/nextMilestone.count*100)}%`:'100%';
+        const progressTrack=progressBar.parentElement;
+        progressTrack.setAttribute('aria-valuemax',String(nextMilestone?nextMilestone.count:count||1));
+        progressTrack.setAttribute('aria-valuenow',String(nextMilestone?count:count||1));
+        document.getElementById('journeyBadges').innerHTML=milestones.map(milestone=>{
+          const unlocked=count>=milestone.count;
+          return `<div class="journey-badge${unlocked?' is-unlocked':''}" role="listitem"><span class="badge-mark" aria-hidden="true">${unlocked?'✦':'✧'}</span><span class="badge-title">${milestone.title}</span><span class="badge-status">${unlocked?'Unlocked':`${milestone.count} ideas`}</span></div>`;
+        }).join('');
+        const newBadge=previousCount===undefined?null:milestones.find(milestone=>milestone.count>previousCount&&milestone.count<=count);
+        if(newBadge){
+          progressMessage.textContent=`Badge unlocked: ${newBadge.title}! Keep exploring at your own pace.`;
+        }else if(previousCount!==undefined&&count>previousCount){
+          progressMessage.textContent=`Lovely work—you explored ${count} different ideas. Your progress stays on this device.`;
+        }else if(nextMilestone){
+          const remaining=nextMilestone.count-count;
+          progressMessage.textContent=count?`${remaining} more new idea${remaining===1?'':'s'} to earn ${nextMilestone.title}. No rush.`:'Try one idea to earn your first badge. Your progress stays on this device.';
+        }else{
+          progressMessage.textContent='Every badge unlocked! Keep exploring just for fun. Your progress stays on this device.';
+        }
+      }
+      document.getElementById('completeIdea').addEventListener('click',()=>{
+        const previousCount=completed.length;
+        if(!completed.includes(current.id)){
+          completed.push(current.id);
+          try{localStorage.setItem(key,JSON.stringify(completed));}catch{}
+          update(previousCount);
+        }else{
+          progressMessage.textContent='You already explored this one. Pick a new idea to earn your next badge.';
+        }
+        document.getElementById('completeIdea').textContent='Counted ✓';
+      });
+      document.getElementById('resetProgress').addEventListener('click',()=>{
+        completed=[];
+        try{localStorage.removeItem(key);}catch{}
+        update();
+        document.getElementById('completeIdea').textContent='I tried it ✓';
+      });
+      const quiz=[{q:'Which part of a plant absorbs most water from soil?',a:['Roots','Flowers','Fruit'],correct:0,f:'Roots absorb water and minerals; tiny root hairs increase their surface area.'},{q:'What do bees collect from many flowers?',a:['Nectar and pollen','Tree bark','Pebbles'],correct:0,f:'Nectar provides energy, while pollen is an important source of protein.'},{q:'Which is the closest star to Earth?',a:['The Sun','Polaris','Sirius'],correct:0,f:'Our Sun is a star and is by far the closest one to Earth.'},{q:'What do we call animals mostly active at night?',a:['Nocturnal','Aquatic','Migratory'],correct:0,f:'Nocturnal animals are adapted to be active at night.'},{q:'Which gas do plants take in during photosynthesis?',a:['Carbon dioxide','Helium','Neon'],correct:0,f:'Plants use light to turn carbon dioxide and water into sugars, releasing oxygen.'},{q:'What helps many birds stay warm?',a:['Insulating feathers','Changing their bones','Drinking seawater'],correct:0,f:'Feathers trap insulating air close to a bird’s body.'}];let quizIndex=-1,answered=false;
+      function nextQuiz(){quizIndex=(quizIndex+1)%quiz.length;answered=false;const item=quiz[quizIndex];document.getElementById('quizQuestion').textContent=item.q;document.getElementById('quizFeedback').textContent='';document.getElementById('quizOptions').innerHTML=item.a.map((answer,index)=>`<button type="button" data-answer="${index}">${answer}</button>`).join('');}
+      document.getElementById('quizOptions').addEventListener('click',event=>{const button=event.target.closest('[data-answer]');if(!button||answered)return;answered=true;const item=quiz[quizIndex];document.getElementById('quizFeedback').textContent=Number(button.dataset.answer)===item.correct?`Correct! ${item.f}`:`Not quite. ${item.f}`;});document.getElementById('nextQuestion').addEventListener('click',nextQuiz);
+      render();choose();update();nextQuiz();
+    })();
+  </script>
+  <script>
+    (() => {
+      const pages = [...document.querySelectorAll('[data-route-page]')];
+      const links = [...document.querySelectorAll('.nav-links a')];
+      function showPage() {
+        const requested = location.hash.slice(1) || 'home';
+        const page = pages.find(item => item.dataset.routePage === requested) || pages[0];
+        pages.forEach(item => {
+          const active = item === page;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-hidden', String(!active));
+        });
+        links.forEach(link => {
+          if (link.hash === `#${page.dataset.routePage}`) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        });
+        document.title = `${page.dataset.routePage === 'home' ? 'Tiny Adventures for Curious Days' : page.dataset.routePage[0].toUpperCase() + page.dataset.routePage.slice(1)} — Oddly`;
+        window.scrollTo(0, 0);
+      }
+      window.addEventListener('hashchange', showPage);
+      showPage();
+    })();
+  </script>
+  <script src="java.js"></script>
+</body>
+</html>
